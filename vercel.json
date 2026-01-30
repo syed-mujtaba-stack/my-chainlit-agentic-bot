@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "name": "ai-chatbot",
+  "builds": [
+    {
+      "src": "main.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "main.py"
+    }
+  ],
+  "env": {
+    "PYTHON_VERSION": "3.12"
+  },
+  "functions": {
+    "main.py": {
+      "runtime": "python3.12"
+    }
+  },
+  "installCommand": "pip install -e .",
+  "buildCommand": "echo 'Build complete'",
+  "outputDirectory": ".",
+  "framework": null
+}

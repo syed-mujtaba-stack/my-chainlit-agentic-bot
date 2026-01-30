@@ -8,6 +8,9 @@ import chainlit as cl
 from dotenv import load_dotenv
 import google.generativeai as genai
 from google.generativeai.types import HarmCategory, HarmBlockThreshold
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+import uvicorn
 
 # Load environment variables
 load_dotenv()
@@ -166,6 +169,37 @@ You are here to help users solve problems, learn new concepts, and accomplish ta
 
 # Global chatbot instance
 chatbot = AIChatbot()
+
+# FastAPI app for health checks
+app = FastAPI(title="AI Chatbot Health", version="1.0.0")
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for Docker and monitoring"""
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "healthy",
+            "timestamp": datetime.now().isoformat(),
+            "service": "ai-chatbot",
+            "model": AVAILABLE_MODEL,
+            "version": "1.0.0",
+            "sessions": len(chatbot.sessions)
+        }
+    )
+
+@app.get("/")
+async def root():
+    """Root endpoint"""
+    return JSONResponse(
+        status_code=200,
+        content={
+            "message": "AI Chatbot is running!",
+            "health": "/health",
+            "chat": "/chat",
+            "docs": "/docs"
+        }
+    )
 
 @cl.on_chat_start
 async def on_chat_start():
@@ -341,3 +375,4 @@ if __name__ == "__main__":
     print("📱 UI will be available at: http://localhost:8000")
     print("🔧 Make sure your GEMINI_API_KEY is set in .env file")
     print("⚡ Ready to chat with Gemini AI!")
+    print("🏥 Health check available at: http://localhost:8000/health")
